@@ -1,0 +1,39 @@
+PROJECT: VeriRAG
+DESCRIPTION: Evidence-grounded document assistant with claim-level hallucination checks.
+
+========================================
+DEVELOPMENT LOG
+========================================
+
+PHASE 0 - Environment and Git Foundation
+
+Completed:
+- Inspected Ubuntu development environment.
+- Verified Python 3.12.16 through pyenv.
+- Verified Git installation.
+- Created VeriRAG project directory.
+- Initialized Git repository on main branch.
+- Created project-specific Python virtual environment.
+- Activated and verified the virtual environment.
+- Created initial .gitignore.
+- Created Python environment smoke test.
+- Successfully executed smoke test.
+
+Environment:
+- OS: Ubuntu 26.04.1 LTS
+- Python: 3.12.16
+- Virtual environment: .venv
+- Version control: Git
+
+What worked:
+- Python 3.12.16 selected successfully.
+- Virtual environment created and activated.
+- Git repository initialized successfully.
+- .gitignore correctly excludes the virtual environment.
+- Smoke test passed using the project virtual environment.
+
+What failed:
+- None encountered so far.
+
+Next tiny task:
+- Commit the initial project foundation.
