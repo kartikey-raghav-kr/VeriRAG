@@ -37,3 +37,38 @@ What failed:
 
 Next tiny task:
 - Commit the initial project foundation.
+
+
+========================================
+PHASE 1 - PDF Text Extraction
+========================================
+
+Completed:
+- Installed and verified PyMuPDF and PyMuPDF4LLM.
+- Evaluated PDF extraction approaches.
+- Selected PyMuPDF4LLM for layout-aware Markdown extraction.
+- Implemented page-by-page PDF text extraction.
+- Preserved document ID, filename, page number, and extracted text.
+- Created Pydantic schemas for page records and extraction reports.
+- Added validation for page numbering, duplicate pages, document metadata, and extraction status.
+- Added handling for pages without extractable text.
+- Installed pytest 9.2.0.
+- Created automated PDF extraction tests using temporary PDFs.
+- Verified extraction against two sample PDFs (4 pages and 18 pages).
+- All four automated tests passed.
+
+What worked:
+- 22/22 pages extracted from the two sample PDFs.
+- Page-level Markdown extraction passed.
+- Missing and invalid PDF checks passed.
+- Empty document ID validation passed.
+- Dependency check passed with no broken requirements.
+
+Limitations:
+- OCR is currently disabled.
+- Scanned/image-only pages are not yet supported.
+- Graphical content such as charts and diagrams is not interpreted.
+- Extraction quality has only been tested on a small sample of PDFs.
+
+Next:
+- Review and commit the PDF extraction implementation and tests.
