@@ -121,3 +121,12 @@ Phase 3 — BGE Tokenizer Adapter
 - Added three unit tests using a mocked tokenizer.
 - Verified the complete test suite: 21 tests passed.
 - Manual tokenizer smoke test succeeded using the locally cached BGE tokenizer.
+
+BGE Tokenizer and Chunker Integration
+
+- Verified BGETokenizer compatibility with the existing fixed-size chunker.
+- Added an integration test using the actual BGE tokenizer.
+- Configured BGE-specific chunking with 510 content tokens and 50-token overlap.
+- Verified chunk metadata, unique IDs, and token limits.
+- Kept the generic chunker's default configuration unchanged.
+- Complete test suite: 22 tests passed.
