@@ -111,3 +111,13 @@ Limitations:
 Next:
 - Select an embedding model and its compatible tokenizer.
 - Integrate the actual tokenizer into the chunking pipeline.
+
+Phase 3 — BGE Tokenizer Adapter
+
+- Added BGETokenizer for BAAI/bge-small-en-v1.5.
+- Implemented token encoding without special tokens for compatibility with the existing chunker.
+- Implemented token decoding with special-token removal.
+- Kept tokenizer loading separate from embedding model loading.
+- Added three unit tests using a mocked tokenizer.
+- Verified the complete test suite: 21 tests passed.
+- Manual tokenizer smoke test succeeded using the locally cached BGE tokenizer.
