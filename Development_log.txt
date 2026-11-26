@@ -1,3 +1,4 @@
+
 PROJECT: VeriRAG
 DESCRIPTION: Evidence-grounded document assistant with claim-level hallucination checks.
 
@@ -35,10 +36,6 @@ What worked:
 What failed:
 - None encountered so far.
 
-Next tiny task:
-- Commit the initial project foundation.
-
-
 ========================================
 PHASE 1 - PDF Text Extraction
 ========================================
@@ -70,18 +67,47 @@ Limitations:
 - Graphical content such as charts and diagrams is not interpreted.
 - Extraction quality has only been tested on a small sample of PDFs.
 
-Next:
-- Review and commit the PDF extraction implementation and tests.
+========================================
+PHASE 2 - Text Chunking
+========================================
 
-Phase 2 — Step 1: ChunkRecord schema
+Step 1 - ChunkRecord Schema
 
+Completed:
 - Added ChunkRecord Pydantic model.
 - Preserved document ID, filename, page number, chunk ID, and text.
 - Added validation for positive page numbers and non-empty fields.
 - Added dedicated schema tests in tests/test_schemas.py.
 - Verified valid records and rejection of invalid page numbers,
   whitespace-only text, and empty chunk IDs.
-- All 8 project tests passed.
 
-Next: Implement fixed-size chunking with a 512-token target
-and 50-token overlap. Keep tokenizer selection configurable.
+Step 2 - Fixed-Size Chunking
+
+Completed:
+- Created the verirag/chunking package.
+- Implemented fixed-size page-level chunking.
+- Set the default chunk size to 512 tokens.
+- Set the default overlap to 50 tokens.
+- Kept tokenizer selection configurable through a Tokenizer Protocol.
+- Ensured chunks do not cross page boundaries.
+- Preserved document ID, filename, page number, and unique chunk ID.
+- Added validation for invalid chunk sizes and overlap values.
+- Added error handling for empty decoded chunks.
+- Created automated tests in tests/test_chunking.py.
+- Tested chunk boundaries, overlap, metadata preservation,
+  exact-size pages, short pages, and empty tokenizer output.
+
+What worked:
+- All 18 project tests passed.
+- Chunk boundaries and overlap verified using a deterministic FakeTokenizer.
+- Unique chunk IDs verified.
+- git diff --check passed.
+
+Limitations:
+- FakeTokenizer treats each word as one token.
+- Actual tokenizer integration is postponed until the embedding model is selected.
+- Chunking has not yet been benchmarked with a production tokenizer.
+
+Next:
+- Select an embedding model and its compatible tokenizer.
+- Integrate the actual tokenizer into the chunking pipeline.
