@@ -72,3 +72,16 @@ Limitations:
 
 Next:
 - Review and commit the PDF extraction implementation and tests.
+
+Phase 2 — Step 1: ChunkRecord schema
+
+- Added ChunkRecord Pydantic model.
+- Preserved document ID, filename, page number, chunk ID, and text.
+- Added validation for positive page numbers and non-empty fields.
+- Added dedicated schema tests in tests/test_schemas.py.
+- Verified valid records and rejection of invalid page numbers,
+  whitespace-only text, and empty chunk IDs.
+- All 8 project tests passed.
+
+Next: Implement fixed-size chunking with a 512-token target
+and 50-token overlap. Keep tokenizer selection configurable.

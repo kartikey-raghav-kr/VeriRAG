@@ -23,6 +23,27 @@ class PageRecord(BaseModel):
         return value
 
 
+class ChunkRecord(BaseModel):
+    """Represents one text chunk extracted from a PDF page."""
+
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    document_id: str = Field(min_length=1)
+    filename: str = Field(min_length=1)
+    page_number: int = Field(ge=1)
+    chunk_id: str = Field(min_length=1)
+    text: str = Field(min_length=1)
+
+    @field_validator("text")
+    @classmethod
+    def validate_text(cls, value: str) -> str:
+        if not value.strip():
+            raise ValueError(
+                "Chunk text cannot be empty or whitespace only."
+            )
+        return value
+
+
 class ExtractionReport(BaseModel):
     """Summarizes the outcome of extracting a PDF document."""
 
