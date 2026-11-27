@@ -68,7 +68,8 @@
       "question": "How many adults were included in the colorectal neoplasia study?",
       "category": "direct",
       "relevant_chunk_ids": [
-        "verirag_pdf_test_2_p4_c1"
+        "verirag_pdf_test_2_p4_c1",
+        "verirag_pdf_test_2_p6_c1"
       ],
       "is_answerable": true
     },
@@ -161,7 +162,8 @@
       "question": "How were the data partitioned into training and testing sets, and how were missing predictor values handled?",
       "category": "conceptual",
       "relevant_chunk_ids": [
-        "verirag_pdf_test_2_p5_c1"
+        "verirag_pdf_test_2_p5_c1",
+        "verirag_pdf_test_2_p5_c2"
       ],
       "is_answerable": true
     },

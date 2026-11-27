@@ -125,20 +125,21 @@ averages.
 
 These notes record the outcome of the manual review of the proposed labels.
 
-- **q05 — one redundant label removed.** `verirag_pdf_test_2_p4_c1` states
-  "after these exclusions, we retained 3,116 participants", which answers the
-  question. The proposed `verirag_pdf_test_2_p6_c1` repeats the same figure in
-  the Table 1 row "total number of included patients", so it was removed.
+- **q05 — independent corroboration added.** `verirag_pdf_test_2_p4_c1`
+  states "after these exclusions, we retained 3,116 participants", and
+  `verirag_pdf_test_2_p6_c1` independently states that the total number of
+  included patients was 3116. The original `p4_c1` label was incomplete, not
+  entirely wrong.
 - **q14 — partially supported.** `verirag_pdf_test_2_p9_c1` states that
   balanced accuracy is "a better metric for a rare event like crc", but it does
   not explain the mechanism (for example, that it averages sensitivity and
   specificity). The label is the only relevant chunk, so it was kept; the
   question is answerable only at the level of the article's assertion.
-- **q15 — reclassified as conceptual; one label removed.**
-  `verirag_pdf_test_2_p5_c1` alone contains both the 70/30 train-test split and
-  the bag-imputation method. `verirag_pdf_test_2_p5_c2` expands the explanation
-  but is not required for the question as worded, so it was removed and the
-  query was reclassified from `multi_passage` to `conceptual`.
+- **q15 — reclassified as conceptual; completing chunk added.**
+  `verirag_pdf_test_2_p5_c1` describes the 70/30 train-test split and begins
+  the bag-imputation explanation; `verirag_pdf_test_2_p5_c2` completes it. The
+  original `p5_c1` label was incomplete, not entirely wrong. The query was
+  reclassified from `multi_passage` to `conceptual`.
 - **q16 — gold set completed.** `verirag_pdf_test_2_p1_c3` gives the
   neural-network AUC of 0.75 against the reference AUC of 0.43, and
   `verirag_pdf_test_2_p9_c1` gives the neural-network (0.75) and
