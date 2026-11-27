@@ -130,3 +130,38 @@ BGE Tokenizer and Chunker Integration
 - Verified chunk metadata, unique IDs, and token limits.
 - Kept the generic chunker's default configuration unchanged.
 - Complete test suite: 22 tests passed.
+
+BGE Embedding Generator
+
+Completed:
+- Implemented BGEEmbedder in verirag/embeddings/bge.py.
+- Used BAAI/bge-small-en-v1.5 through Sentence Transformers.
+- Configured CPU inference.
+- Added configurable batch processing with a default batch size of 8.
+- Implemented normalized 384-dimensional embeddings.
+- Preserved original chunk IDs and input ordering.
+- Added handling for empty input.
+- Added validation for invalid batch sizes.
+- Added strict input-output pairing to prevent silent data loss.
+- Created six unit tests using a mocked SentenceTransformer model.
+
+
+What worked:
+- All 34 project tests passed.
+- Model configuration and CPU selection verified.
+- Embedding dimensions and chunk ID mapping verified.
+- Normalization and batch-size configuration verified.
+- Empty input and input ordering verified.
+- Real BGE inference successfully tested on CPU.
+- Two sample chunks produced valid 384-dimensional embeddings.
+- Both embedding vectors had an L2 norm of 1.0.
+- All vector values were finite.
+- git diff --check passed.
+
+Limitations:
+- Real-model inference has been verified with two sample chunks.
+- Large-document throughput and memory usage have not yet been benchmarked.
+
+Next:
+- Commit the BGE embedding generator.
+- Proceed to vector storage and retrieval integration.
