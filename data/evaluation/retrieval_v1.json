@@ -1,0 +1,215 @@
+{
+  "dataset_id": "verirag_retrieval_v1",
+  "version": "1.0",
+  "description": "Manually curated dense-retrieval benchmark for VeriRAG. Twenty questions are labelled against a frozen 50-chunk corpus extracted from two PDFs. Relevance is binary: a chunk is listed only if it contains evidence needed to answer the question. See README.md for corpus provenance and label review notes.",
+  "corpus_manifest": {
+    "total_chunks": 50,
+    "chunking": {
+      "tokenizer": "BAAI/bge-small-en-v1.5",
+      "chunk_size": 510,
+      "overlap": 50
+    },
+    "documents": [
+      {
+        "document_id": "verirag_pdf_test",
+        "filename": "verirag_pdf_test.pdf",
+        "pages": 4,
+        "chunks": 11,
+        "sha256": "633d9fb686cc13e1fb489f3ee4207e8657ef1942af70c93d7384c29ca8120471"
+      },
+      {
+        "document_id": "verirag_pdf_test_2",
+        "filename": "verirag_pdf_test_2.pdf",
+        "pages": 18,
+        "chunks": 39,
+        "sha256": "0264954b5e496c45335f696b1c8e77315a5ed38b190c3bd246d9bf84b0ea30bd"
+      }
+    ]
+  },
+  "queries": [
+    {
+      "query_id": "q01",
+      "question": "What font and font size are specified for the main text of the sample paper?",
+      "category": "direct",
+      "relevant_chunk_ids": [
+        "verirag_pdf_test_p1_c2"
+      ],
+      "is_answerable": true
+    },
+    {
+      "query_id": "q02",
+      "question": "What are the overall text-area dimensions specified in the AIP formatting instructions?",
+      "category": "direct",
+      "relevant_chunk_ids": [
+        "verirag_pdf_test_p1_c2"
+      ],
+      "is_answerable": true
+    },
+    {
+      "query_id": "q03",
+      "question": "Where should figure captions be positioned relative to figures?",
+      "category": "direct",
+      "relevant_chunk_ids": [
+        "verirag_pdf_test_p2_c1"
+      ],
+      "is_answerable": true
+    },
+    {
+      "query_id": "q04",
+      "question": "What are the recommended top and bottom margins for US Letter paper in Table 1?",
+      "category": "direct",
+      "relevant_chunk_ids": [
+        "verirag_pdf_test_p2_c3"
+      ],
+      "is_answerable": true
+    },
+    {
+      "query_id": "q05",
+      "question": "How many adults were included in the colorectal neoplasia study?",
+      "category": "direct",
+      "relevant_chunk_ids": [
+        "verirag_pdf_test_2_p4_c1"
+      ],
+      "is_answerable": true
+    },
+    {
+      "query_id": "q06",
+      "question": "What percentage of participants were female?",
+      "category": "direct",
+      "relevant_chunk_ids": [
+        "verirag_pdf_test_2_p6_c1"
+      ],
+      "is_answerable": true
+    },
+    {
+      "query_id": "q07",
+      "question": "Which four machine learning models were compared with logistic regression?",
+      "category": "direct",
+      "relevant_chunk_ids": [
+        "verirag_pdf_test_2_p5_c2"
+      ],
+      "is_answerable": true
+    },
+    {
+      "query_id": "q08",
+      "question": "What was the mean age of the study participants?",
+      "category": "direct",
+      "relevant_chunk_ids": [
+        "verirag_pdf_test_2_p6_c1"
+      ],
+      "is_answerable": true
+    },
+    {
+      "query_id": "q09",
+      "question": "Why did researchers consider adults aged 35–50 for developing their colorectal cancer prediction model?",
+      "category": "conceptual",
+      "relevant_chunk_ids": [
+        "verirag_pdf_test_2_p2_c2",
+        "verirag_pdf_test_2_p3_c1"
+      ],
+      "is_answerable": true
+    },
+    {
+      "query_id": "q10",
+      "question": "Why include high-risk polyps alongside colorectal cancer as a prediction outcome?",
+      "category": "conceptual",
+      "relevant_chunk_ids": [
+        "verirag_pdf_test_2_p4_c1",
+        "verirag_pdf_test_2_p5_c1"
+      ],
+      "is_answerable": true
+    },
+    {
+      "query_id": "q11",
+      "question": "How did researchers handle missing values in the dataset?",
+      "category": "conceptual",
+      "relevant_chunk_ids": [
+        "verirag_pdf_test_2_p5_c1",
+        "verirag_pdf_test_2_p5_c2"
+      ],
+      "is_answerable": true
+    },
+    {
+      "query_id": "q12",
+      "question": "How does a random forest model generate predictions according to the article?",
+      "category": "conceptual",
+      "relevant_chunk_ids": [
+        "verirag_pdf_test_2_p5_c2"
+      ],
+      "is_answerable": true
+    },
+    {
+      "query_id": "q13",
+      "question": "Why did researchers use SMOTE during model evaluation?",
+      "category": "conceptual",
+      "relevant_chunk_ids": [
+        "verirag_pdf_test_2_p8_c2"
+      ],
+      "is_answerable": true
+    },
+    {
+      "query_id": "q14",
+      "question": "Why is balanced accuracy useful for a rare outcome such as CRC?",
+      "category": "conceptual",
+      "relevant_chunk_ids": [
+        "verirag_pdf_test_2_p9_c1"
+      ],
+      "is_answerable": true
+    },
+    {
+      "query_id": "q15",
+      "question": "How were the data partitioned into training and testing sets, and how were missing predictor values handled?",
+      "category": "conceptual",
+      "relevant_chunk_ids": [
+        "verirag_pdf_test_2_p5_c1"
+      ],
+      "is_answerable": true
+    },
+    {
+      "query_id": "q16",
+      "question": "Which model performed best for predicting CRC, and what was its reported AUC compared with the reference model?",
+      "category": "multi_passage",
+      "relevant_chunk_ids": [
+        "verirag_pdf_test_2_p1_c3",
+        "verirag_pdf_test_2_p9_c1",
+        "verirag_pdf_test_2_p9_c2"
+      ],
+      "is_answerable": true
+    },
+    {
+      "query_id": "q17",
+      "question": "How did the researchers justify the target age group and construct the final study cohort from the initially considered participants?",
+      "category": "multi_passage",
+      "relevant_chunk_ids": [
+        "verirag_pdf_test_2_p3_c1",
+        "verirag_pdf_test_2_p3_c2",
+        "verirag_pdf_test_2_p4_c1"
+      ],
+      "is_answerable": true
+    },
+    {
+      "query_id": "q18",
+      "question": "What formatting requirements apply to figures, and what additional requirements apply when figures are printed in black and white?",
+      "category": "multi_passage",
+      "relevant_chunk_ids": [
+        "verirag_pdf_test_p2_c1",
+        "verirag_pdf_test_p2_c2"
+      ],
+      "is_answerable": true
+    },
+    {
+      "query_id": "q19",
+      "question": "What exact GPU model was used by the researchers to train the machine learning models?",
+      "category": "unanswerable",
+      "relevant_chunk_ids": [],
+      "is_answerable": false
+    },
+    {
+      "query_id": "q20",
+      "question": "What was the annual salary of the lead researcher?",
+      "category": "unanswerable",
+      "relevant_chunk_ids": [],
+      "is_answerable": false
+    }
+  ]
+}
