@@ -1,3 +1,4 @@
+import math
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
@@ -41,6 +42,23 @@ class ChunkRecord(BaseModel):
             raise ValueError(
                 "Chunk text cannot be empty or whitespace only."
             )
+        return value
+
+
+class EmbeddingRecord(BaseModel):
+    """Stores an embedding vector linked to its original text chunk."""
+
+    chunk_id: str = Field(min_length=1)
+    vector: list[float] = Field(min_length=384, max_length=384)
+
+    @field_validator("vector")
+    @classmethod
+    def validate_vector(cls, value: list[float]) -> list[float]:
+        if not all(math.isfinite(number) for number in value):
+            raise ValueError(
+                "Embedding vector must contain only finite numbers."
+            )
+
         return value
 
 
