@@ -127,3 +127,42 @@ def test_encode_preserves_chunk_order(mock_model):
         "chunk_002",
     ]
 
+
+@patch("verirag.embeddings.bge.SentenceTransformer")
+def test_encode_query_adds_retrieval_instruction(mock_model):
+    """Verify that search queries receive the BGE retrieval instruction."""
+
+    mock_model.return_value.encode.return_value = np.ones(
+        (1, 384),
+        dtype=np.float32,
+    )
+
+    embedder = BGEEmbedder()
+    query = "What is artificial intelligence?"
+
+    result = embedder.encode_query(query)
+
+    mock_model.return_value.encode.assert_called_once_with(
+        [
+            "Represent this sentence for searching relevant passages: "
+            "What is artificial intelligence?"
+        ],
+        normalize_embeddings=True,
+        convert_to_numpy=True,
+        show_progress_bar=False,
+    )
+
+    assert len(result) == 384
+
+
+@patch("verirag.embeddings.bge.SentenceTransformer")
+def test_encode_query_rejects_empty_query(mock_model):
+    """Verify that empty queries are rejected."""
+
+    embedder = BGEEmbedder()
+
+    with pytest.raises(ValueError, match="Query cannot be empty"):
+        embedder.encode_query("   ")
+
+    mock_model.return_value.encode.assert_not_called()
+

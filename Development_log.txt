@@ -165,3 +165,35 @@ Limitations:
 Next:
 - Commit the BGE embedding generator.
 - Proceed to vector storage and retrieval integration.
+Dense Retrieval v1
+
+Completed:
+- Added query embedding support to BGEEmbedder.
+- Added the official BGE retrieval instruction to search queries.
+- Kept document embedding and query embedding separate.
+- Implemented NumPy-based cosine similarity search.
+- Added top-K result ranking.
+- Preserved original ChunkRecord metadata in retrieval results.
+- Added validation for duplicate IDs, mismatched IDs, invalid dimensions,
+  non-finite values, zero vectors, and invalid top_k.
+- Added 11 dense retrieval unit tests.
+- Added 2 query embedding unit tests.
+
+What worked:
+- All 47 project tests passed.
+- Real BGE query embedding successfully tested on CPU.
+- Real document embeddings generated successfully.
+- Dense retrieval ranked the expected machine-learning passage first.
+- Similarity scores were returned in descending order.
+- Original filename, page number, chunk ID, and text were preserved.
+- git diff --check passed.
+
+Limitations:
+- Retrieval currently operates in memory.
+- Embeddings are not yet persisted between application runs.
+- Retrieval quality has only been checked with a small demonstration dataset.
+- Large-corpus performance has not been benchmarked.
+
+Next:
+- Implement retrieval evaluation using a labelled question-passage dataset.
+- Compare dense retrieval performance using Recall@K and MRR.
