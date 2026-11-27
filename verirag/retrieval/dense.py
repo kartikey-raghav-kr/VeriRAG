@@ -1,17 +1,8 @@
 
-from dataclasses import dataclass
-
 import numpy as np
 
+from verirag.retrieval.schemas import RetrievalResult
 from verirag.schemas import ChunkRecord, EmbeddingRecord
-
-
-@dataclass(frozen=True)
-class RetrievalResult:
-    """A retrieved chunk and its cosine similarity score."""
-
-    chunk: ChunkRecord
-    score: float
 
 
 class DenseRetriever:
