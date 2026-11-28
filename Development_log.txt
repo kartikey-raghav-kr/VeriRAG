@@ -197,3 +197,33 @@ Limitations:
 Next:
 - Implement retrieval evaluation using a labelled question-passage dataset.
 - Compare dense retrieval performance using Recall@K and MRR.
+
+
+================================================================================
+RETRIEVAL + ANSWERING CLI
+
+Implemented:
+- `python -m verirag.cli DOCUMENT` for interactive PDF and TXT questioning.
+- UTF-8 TXT extraction; PDF warning handling; no-extractable-text failure.
+- Unique per-session document IDs; BGE 510/50 chunking; one-time embedding;
+  one in-memory DenseRetriever reused across questions in a session.
+- Top-5 retrieval, context assembly, GroqAnswerGenerator.from_env(), and
+  generate_answer(); answer, status, and canonical citations displayed.
+- Graceful exit/quit, empty-question skipping, EOF, KeyboardInterrupt,
+  expected-error handling, and no API-key/secret printing.
+- Groq insufficient-evidence normalization for empty answers.
+
+Insufficient evidence:
+- Unsupported questions return `insufficient_evidence`, not invented answers.
+- Empty insufficient-evidence answers normalize to
+  `Insufficient evidence in the retrieved documents.`; answered responses still
+  require non-empty answer text; citation validation is unchanged.
+
+Validation:
+- Automated CLI tests in `tests/test_cli.py`, including direct `print_answer()`
+  tests with `capsys`, mocked extraction/chunking/embedding/retriever/Groq,
+  pipeline orchestration, exit paths, and no live API/model loading.
+- Full suite: `python -m pytest -q` -> **381 passed**.
+- Manual end-to-end verification: answerable question produced an answer with
+  citation; unsupported question produced `insufficient_evidence` without
+  fabricated citations. (PDF and TXT supported; CLI not started by tests.)
