@@ -1,11 +1,12 @@
 import pytest
 
-from verirag.evaluation.runner import RetrievalEvaluator
+from verirag.evaluation.runner import IdentityQueryEncoder, RetrievalEvaluator
 from verirag.evaluation.schemas import (
     EvaluationDataset,
     EvaluationQuery,
     EvaluationReport,
 )
+from verirag.retrieval.bm25 import BM25Retriever
 from verirag.retrieval.schemas import RetrievalResult
 from verirag.schemas import ChunkRecord
 
@@ -474,3 +475,41 @@ def test_invalid_model_name_rejected(model_name):
             retriever=FakeRetriever(),
             model_name=model_name,
         )
+
+
+def test_bm25_evaluation_through_existing_runner():
+    chunk = ChunkRecord(
+        document_id="doc",
+        filename="test.pdf",
+        page_number=1,
+        chunk_id="c1",
+        text="machine learning model",
+    )
+
+    retriever = BM25Retriever([chunk])
+    evaluator = RetrievalEvaluator(
+        encoder=IdentityQueryEncoder(),
+        retriever=retriever,
+        model_name="BM25Okapi",
+        k_values=(1, 3, 5),
+    )
+
+    dataset = make_dataset(
+        [
+            make_query(
+                question="machine learning",
+                relevant_chunk_ids=["c1"],
+            )
+        ]
+    )
+
+    report = evaluator.evaluate(dataset)
+
+    assert isinstance(report, EvaluationReport)
+    assert report.model_name == "BM25Okapi"
+    assert report.evaluated_queries == 1
+    assert report.metrics["recall@1"] == 1.0
+    assert report.metrics["recall@3"] == 1.0
+    assert report.metrics["recall@5"] == 1.0
+    assert report.metrics["mrr"] == 1.0
+    assert report.query_results[0].ranked_chunk_ids == ["c1"]

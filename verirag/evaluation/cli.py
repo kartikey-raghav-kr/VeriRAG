@@ -8,9 +8,18 @@ from pathlib import Path
 
 from verirag.embeddings.bge import BGEEmbedder
 from verirag.evaluation.dataset import load_evaluation_dataset
-from verirag.evaluation.runner import RetrievalEvaluator
+from verirag.evaluation.runner import (
+    IdentityQueryEncoder,
+    RetrievalEvaluator,
+)
 from verirag.evaluation.schemas import EvaluationReport
+from verirag.retrieval.bm25 import BM25Retriever
 from verirag.retrieval.dense import DenseRetriever
+from verirag.retrieval.hybrid import (
+    DEFAULT_RRF_K,
+    HybridQuery,
+    HybridRetriever,
+)
 
 DEFAULT_DATASET_PATH = Path("data/evaluation/retrieval_v1.json")
 DEFAULT_CORPUS_PATH = Path("data/evaluation/corpus/chunks.jsonl")
@@ -18,6 +27,25 @@ DEFAULT_OUTPUT_PATH = Path(".tmp/evaluation_reports/")
 REPORT_FILENAME = "evaluation_report.json"
 K_VALUES = (1, 3, 5)
 BATCH_SIZE = 8
+RETRIEVER_CHOICES = ("dense", "bm25", "hybrid")
+DEFAULT_RETRIEVER = "dense"
+BM25_MODEL_NAME = "BM25Okapi"
+HYBRID_MODEL_NAME = "HybridRRF"
+
+
+class HybridQueryEncoder:
+    """Adapt query text to both dense and lexical representations."""
+
+    def __init__(self, embedder: BGEEmbedder) -> None:
+        self.embedder = embedder
+
+    def encode_query(self, query: str) -> HybridQuery:
+        """Return original text plus a BGE query vector."""
+
+        return HybridQuery(
+            query_text=query,
+            query_vector=self.embedder.encode_query(query),
+        )
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -26,8 +54,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="verirag-evaluation",
         description=(
-            "Evaluate dense retrieval on a labelled "
-            "VeriRAG benchmark."
+            "Evaluate dense, BM25, and hybrid retrieval on a "
+            "labelled VeriRAG benchmark."
         ),
     )
 
@@ -53,6 +81,13 @@ def build_parser() -> argparse.ArgumentParser:
             "Output directory for the JSON report. "
             "Created if it does not exist."
         ),
+    )
+
+    parser.add_argument(
+        "--retriever",
+        choices=RETRIEVER_CHOICES,
+        default=DEFAULT_RETRIEVER,
+        help="Retrieval baseline to evaluate.",
     )
 
     return parser
@@ -106,20 +141,46 @@ def main(argv: Sequence[str] | None = None) -> int:
         args.corpus_path,
     )
 
-    embedder = BGEEmbedder(batch_size=BATCH_SIZE)
+    if args.retriever == "bm25":
+        retriever = BM25Retriever(loaded.chunks)
+        encoder = IdentityQueryEncoder()
+        model_name = BM25_MODEL_NAME
+    elif args.retriever == "hybrid":
+        embedder = BGEEmbedder(batch_size=BATCH_SIZE)
 
-    # Generate corpus embeddings exactly once.
-    embeddings = embedder.encode(loaded.chunks)
+        # Generate corpus embeddings exactly once.
+        embeddings = embedder.encode(loaded.chunks)
 
-    retriever = DenseRetriever(
-        loaded.chunks,
-        embeddings,
-    )
+        dense_retriever = DenseRetriever(
+            loaded.chunks,
+            embeddings,
+        )
+        bm25_retriever = BM25Retriever(loaded.chunks)
+
+        retriever = HybridRetriever(
+            dense_retriever,
+            bm25_retriever,
+            k=DEFAULT_RRF_K,
+        )
+        encoder = HybridQueryEncoder(embedder)
+        model_name = HYBRID_MODEL_NAME
+    else:
+        embedder = BGEEmbedder(batch_size=BATCH_SIZE)
+
+        # Generate corpus embeddings exactly once.
+        embeddings = embedder.encode(loaded.chunks)
+
+        retriever = DenseRetriever(
+            loaded.chunks,
+            embeddings,
+        )
+        encoder = embedder
+        model_name = embedder.MODEL_NAME
 
     evaluator = RetrievalEvaluator(
-        encoder=embedder,
+        encoder=encoder,
         retriever=retriever,
-        model_name=embedder.MODEL_NAME,
+        model_name=model_name,
         k_values=K_VALUES,
     )
 

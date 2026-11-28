@@ -2,7 +2,7 @@
 
 from collections import Counter
 from collections.abc import Sequence
-from typing import Protocol
+from typing import Generic, Protocol, TypeVar
 
 from verirag.evaluation.metrics import (
     mean_reciprocal_rank,
@@ -19,25 +19,36 @@ from verirag.retrieval.schemas import RetrievalResult
 
 DEFAULT_K_VALUES: tuple[int, ...] = (1, 3, 5)
 
+QueryT = TypeVar("QueryT")
 
-class QueryEncoder(Protocol):
-    """Structural type for query embedding."""
 
-    def encode_query(self, query: str) -> list[float]:
-        """Return an embedding vector for a query string."""
+class QueryEncoder(Protocol[QueryT]):
+    """Structural type for query preparation."""
+
+    def encode_query(self, query: str) -> QueryT:
+        """Return a retriever-specific query representation."""
         ...
 
 
-class ChunkRetriever(Protocol):
+class ChunkRetriever(Protocol[QueryT]):
     """Structural type for chunk retrieval."""
 
     def search(
         self,
-        query_vector: list[float],
+        query: QueryT,
         top_k: int,
     ) -> list[RetrievalResult]:
         """Return the top-k ranked retrieval results."""
         ...
+
+
+class IdentityQueryEncoder:
+    """Pass query text through unchanged for lexical retrievers."""
+
+    def encode_query(self, query: str) -> str:
+        """Return the raw query string without numerical conversion."""
+
+        return query
 
 
 def _recall_key(k: int) -> str:
@@ -84,7 +95,7 @@ def _validate_k_values(k_values: Sequence[int]) -> list[int]:
     return sorted(values)
 
 
-class RetrievalEvaluator:
+class RetrievalEvaluator(Generic[QueryT]):
     """Evaluate a retriever on an EvaluationDataset.
 
     The query encoder and retriever are injected; no model is loaded
@@ -96,8 +107,8 @@ class RetrievalEvaluator:
     def __init__(
         self,
         *,
-        encoder: QueryEncoder,
-        retriever: ChunkRetriever,
+        encoder: QueryEncoder[QueryT],
+        retriever: ChunkRetriever[QueryT],
         model_name: str,
         k_values: Sequence[int] = DEFAULT_K_VALUES,
     ) -> None:
@@ -134,9 +145,9 @@ class RetrievalEvaluator:
 
         relevant_chunk_ids = query.relevant_chunk_ids
 
-        query_vector = self.encoder.encode_query(query.question)
+        prepared_query = self.encoder.encode_query(query.question)
         results = self.retriever.search(
-            query_vector,
+            prepared_query,
             top_k=self.max_k,
         )
 

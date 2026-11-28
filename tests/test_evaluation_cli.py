@@ -8,17 +8,26 @@ from verirag.evaluation.cli import (
     DEFAULT_CORPUS_PATH,
     DEFAULT_DATASET_PATH,
     DEFAULT_OUTPUT_PATH,
+    HYBRID_MODEL_NAME,
     K_VALUES,
     REPORT_FILENAME,
+    HybridQueryEncoder,
     build_parser,
     main,
 )
 from verirag.evaluation.dataset import LoadedEvaluationDataset
+from verirag.evaluation.runner import IdentityQueryEncoder
 from verirag.evaluation.schemas import (
     EvaluationDataset,
     EvaluationQuery,
     EvaluationReport,
     QueryEvaluationResult,
+)
+from verirag.retrieval.bm25 import BM25Retriever
+from verirag.retrieval.hybrid import (
+    DEFAULT_RRF_K,
+    HybridQuery,
+    HybridRetriever,
 )
 from verirag.schemas import ChunkRecord, EmbeddingRecord
 
@@ -501,3 +510,99 @@ def test_main_is_import_safe():
 
     assert callable(cli.main)
     assert callable(cli.build_parser)
+
+
+def test_cli_selects_dense(tmp_path, monkeypatch):
+    apply_fakes(monkeypatch)
+    output_path = tmp_path / "reports"
+
+    main(["--retriever", "dense", "--output-path", str(output_path)])
+
+    evaluator = FakeRetrievalEvaluator.instances[0]
+    assert evaluator.model_name == "fake-bge"
+    assert isinstance(evaluator.retriever, FakeDenseRetriever)
+    assert isinstance(evaluator.encoder, FakeBGEEmbedder)
+    assert (output_path / REPORT_FILENAME).is_file()
+
+
+def test_cli_default_retriever_is_dense(tmp_path, monkeypatch):
+    apply_fakes(monkeypatch)
+
+    main(["--output-path", str(tmp_path / "reports")])
+
+    evaluator = FakeRetrievalEvaluator.instances[0]
+    assert evaluator.model_name == "fake-bge"
+    assert isinstance(evaluator.retriever, FakeDenseRetriever)
+
+
+def test_cli_selects_bm25(tmp_path, monkeypatch):
+    apply_fakes(monkeypatch)
+    output_path = tmp_path / "reports"
+
+    main(["--retriever", "bm25", "--output-path", str(output_path)])
+
+    evaluator = FakeRetrievalEvaluator.instances[0]
+    assert evaluator.model_name == "BM25Okapi"
+    assert isinstance(evaluator.retriever, BM25Retriever)
+    assert isinstance(evaluator.encoder, IdentityQueryEncoder)
+    assert FakeBGEEmbedder.instances == []
+    assert FakeDenseRetriever.instances == []
+    assert (output_path / REPORT_FILENAME).is_file()
+
+
+def test_cli_rejects_invalid_retriever(monkeypatch):
+    apply_fakes(monkeypatch)
+
+    with pytest.raises(SystemExit):
+        main(["--retriever", "unknown"])
+
+
+def test_cli_selects_hybrid(tmp_path, monkeypatch):
+    apply_fakes(monkeypatch)
+    output_path = tmp_path / "reports"
+
+    main(["--retriever", "hybrid", "--output-path", str(output_path)])
+
+    evaluator = FakeRetrievalEvaluator.instances[0]
+    embedder = FakeBGEEmbedder.instances[0]
+
+    assert evaluator.model_name == HYBRID_MODEL_NAME
+    assert isinstance(evaluator.retriever, HybridRetriever)
+    assert isinstance(evaluator.retriever.dense_retriever, FakeDenseRetriever)
+    assert isinstance(evaluator.retriever.bm25_retriever, BM25Retriever)
+    assert evaluator.retriever.k == DEFAULT_RRF_K
+    assert isinstance(evaluator.encoder, HybridQueryEncoder)
+    assert evaluator.encoder.embedder is embedder
+    assert evaluator.k_values == K_VALUES
+
+    # BGE + dense constructed once; BM25-only path not used.
+    assert len(FakeBGEEmbedder.instances) == 1
+    assert len(FakeDenseRetriever.instances) == 1
+    assert len(embedder.encode_calls) == 1
+
+    assert (output_path / REPORT_FILENAME).is_file()
+
+
+def test_hybrid_query_encoder_returns_hybrid_query(monkeypatch):
+    apply_fakes(monkeypatch)
+
+    embedder = FakeBGEEmbedder()
+    encoder = HybridQueryEncoder(embedder)
+
+    original = "  What is VeriRAG?  "
+    result = encoder.encode_query(original)
+
+    assert isinstance(result, HybridQuery)
+    assert result.query_text == original
+    assert result.query_vector == make_vector()
+    assert embedder.query_calls == [original]
+    assert len(result.query_vector) == 384
+
+
+def test_cli_bm25_only_does_not_load_bge(tmp_path, monkeypatch):
+    apply_fakes(monkeypatch)
+
+    main(["--retriever", "bm25", "--output-path", str(tmp_path / "reports")])
+
+    assert FakeBGEEmbedder.instances == []
+    assert FakeDenseRetriever.instances == []
