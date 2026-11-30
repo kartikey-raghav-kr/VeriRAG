@@ -227,3 +227,175 @@ Validation:
 - Manual end-to-end verification: answerable question produced an answer with
   citation; unsupported question produced `insufficient_evidence` without
   fabricated citations. (PDF and TXT supported; CLI not started by tests.)
+
+
+================================================================================
+NLI-BASED CLAIM VERIFICATION
+
+Implemented:
+- Added `NLIClaimVerifier` using an injectable NLI model interface.
+- Added a CrossEncoder adapter for
+  `cross-encoder/nli-deberta-v3-small`.
+- Classifies claim-passage pairs as entailment, contradiction, or neutral.
+- Aggregates evidence conservatively:
+  - Entailment without contradiction -> supported.
+  - Contradiction without entailment -> unsupported.
+  - Neutral, conflicting evidence, or truncated evidence -> uncertain.
+- Returns supporting citation IDs only when evidence is consistently
+  entailing.
+- Uses CPU inference, batch size 1, and a 512-token maximum input length.
+- Model loading is explicit; importing the module does not download or load
+  the model.
+
+Validation:
+- Added unit tests using fake NLI models; no real model download or inference.
+- Tested label mapping, malformed outputs, multiple passages, conflicting
+  evidence, empty evidence, citation handling, and truncation.
+- Added regression tests for mapping-like Hugging Face BatchEncoding objects,
+  batched token IDs, and tensor-like outputs.
+- Verified 600 tokens are detected as truncated at max_length=512, while
+  500 tokens are not.
+- Full suite: `python -m pytest -q` -> **405 passed**.
+- `git diff --check` passed.
+
+Limitations:
+- NLI verification is not yet integrated into the interactive CLI.
+- Claims must currently be supplied to the verification workflow; automatic
+  claim extraction from generated answers is not implemented.
+- No real NLI model has been downloaded or benchmarked on this machine.
+
+Next:
+- Design the claim-extraction and NLI-verification flow before integrating it
+  into the CLI.
+
+================================================================================
+END-TO-END CLAIM VERIFICATION INTEGRATION
+
+Implemented:
+- Added deterministic sentence-level claim extraction in
+  `verirag/generation/claims.py` (`extract_claims()`); no LLM, API, NLP
+  model, or new dependency. Original wording and terminal punctuation are
+  preserved; empty fragments and whitespace-only input yield no claims.
+  Sentence splitting is approximate and does not guarantee one atomic
+  factual claim per sentence.
+- Added optional `--verify-claims` CLI flag to `verirag.cli`.
+- When the flag is explicitly enabled, the NLI CrossEncoder model is loaded
+  on CPU once at startup (`CrossEncoderNLIModel.from_pretrained()`), wrapped
+  in `NLIClaimVerifier`, passed into `run_interactive_loop()`, and reused
+  for all questions in the session. Without the flag, behavior is unchanged
+  and the NLI model is not loaded.
+- Generated answers with status `answered` are split into sentence-level
+  claims and passed to the existing `verify_claims()` workflow
+  (`extract_claims()` + `verify_claims(answer, claims, context, verifier)`);
+  validation and citation resolution are not duplicated.
+- Insufficient-evidence answers skip claim verification.
+- Verification is restricted to passages cited by the generated answer; no
+  citations are invented and no uncited passages are accessed.
+- CLI prints the original answer and its citations, then a separate
+  `Claim verification:` section listing each claim, its status
+  (`supported` / `unsupported` / `uncertain`), and its supporting
+  citations via `format_citation()`; a clear message is shown if no claims
+  are extracted. If no claims are extracted, verification is skipped.
+- Added tests for claim extraction (`tests/test_claims.py`) and optional
+  CLI integration (`tests/test_cli_verify_claims.py`); no real NLI model is
+  downloaded or loaded in tests.
+
+Validation:
+- Full suite: `python -m pytest -q` -> **424 passed**.
+- `git diff --check` passed.
+- `python -m verirag.cli --help` confirms the new `--verify-claims` option.
+- No real NLI model has been downloaded, loaded, or benchmarked.
+
+Limitations:
+- Sentence splitting is approximate; not guaranteed one atomic factual
+  claim per sentence.
+- The verifier checks claims against the answer's cited passages as a
+  group; it does not independently establish passage-to-claim attribution.
+- NLI verification checks claims against cited evidence; it does not prove
+  factual correctness outside those passages.
+
+================================================================================
+STREAMLIT GROUNDED QUESTION-ANSWERING MILESTONE
+
+Implemented:
+- Connected the existing Streamlit app to chunking, CPU BGE embeddings, one
+  combined `DenseRetriever`, `assemble_context`, and `generate_answer` with
+  `GroqAnswerGenerator`.
+- Added `Ask your documents`, question input, `Ask`, status display, canonical
+  citations, and expandable exact retrieved-passage text. No original-PDF page
+  links or NLI/claim verification are added.
+- Preserved document UI, uploads, previews, cards, sidebar, heading, subtitle,
+  and watermark. No backend module or existing test was modified.
+
+Indexing and caching:
+- Chunks every successfully processed document with existing `chunk_page`
+  (`chunk_size=510`, `overlap=50`), preserving `document_id`, `filename`,
+  `page_number`, and `chunk_id`; one embedding set and `DenseRetriever` cover
+  all documents.
+- `st.cache_resource` caches `BGETokenizer`, `BGEEmbedder(batch_size=8)`, and
+  `GroqAnswerGenerator`; models load lazily, not at import, and Groq is not
+  called for empty/no-evidence contexts.
+- Combined index is session cached and rebuilt when document
+  `document_id`/`fingerprint` collection changes; no second upload extraction.
+- Retrieval uses `top_k=5`; questions/answers persist in `st.session_state`.
+- Concise Streamlit errors cover empty questions, missing key, API/provider
+  failures, indexing errors, no usable chunks, and `ValueError`, `RuntimeError`,
+  `OSError`, and API-related exceptions; secrets are not displayed.
+
+Tests:
+- Added `tests/test_streamlit_app.py` with fake tokenizer, embedder, retriever,
+  and answer generator; no real model downloads or live Groq calls.
+- Covered multi-document chunking, metadata, rebuild fingerprints, cache reuse,
+  evidence retrieval, no-evidence abstention, empty questions, citation
+  resolution, and current `ChunkRecord` passage lookup.
+
+Validation:
+- `python -m py_compile app.py` passed.
+- `python -m pytest -q` -> **433 passed**.
+- `git diff --check` passed.
+- No real NLI model was loaded or downloaded; no live Groq request was made.
+
+Limitations:
+- Requires `GROQ_API_KEY` and a working Groq service for answered responses;
+  insufficient evidence still abstains deterministically.
+- Dense-only retrieval; no BM25/hybrid reranking, NLI verification, original
+  document page deep-links, persistence across sessions, or DB.
+- Approximate chunking can split evidence; 8GB-friendly one combined in-memory
+  CPU index is not optimized for very large corpora.
+
+================================================================================
+OPTIONAL CLAIM-LEVEL NLI VERIFICATION REMOVED — SIMPLIFIED MVP
+
+Implemented:
+- Removed the "Verify answer claims" Streamlit checkbox and all related
+  verification UI.
+- Removed optional NLI loading, NLI/claim-verification imports, NLI session
+  state, verification callbacks, and verification error handling.
+- Removed the Streamlit claim-verification path; no replacement verification
+  technique was introduced.
+- Removed NLI provider code in `verirag/generation/providers/nli.py`.
+- Removed optional `--verify-claims` CLI integration.
+- Removed the optional claim-level verification integration after checking
+  repository-wide usages; no app or CLI calls remain.
+- Removed NLI-specific tests; generic answer-citation schemas and the
+  `verify_claims` API remain available but are not used by the MVP.
+- No NLI dependency/configuration entry was added; no extra model is used.
+- Preserved Groq answer generation, dense retrieval and existing retrieval
+  baselines, context assembly, source citations and metadata, canonical
+  citation rendering/passage inspection, deterministic insufficient-evidence
+  abstention, PDF/TXT ingestion/document library, progress indicators, and
+  existing MVP UI including the Raghuvanshi watermark.
+- `verirag/generation/schemas.py`, `verirag/generation/__init__.py`, and
+  `verirag/cli.py` were adjusted only to remove removed feature references;
+  unrelated answering and retrieval behavior is unchanged.
+
+Scope:
+- MVP is simplified to evidence-grounded answering with citations; no
+  claim-level NLI verification or semantic answer verification.
+
+Validation:
+- `python -m pytest -q` -> **380 passed**.
+- `git diff --check` passed.
+- No real model downloads or live Groq API requests in tests.
+- Nothing staged or committed; no unrelated modules or retrieval baselines
+  rewritten.

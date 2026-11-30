@@ -1,0 +1,2 @@
+# Development/test dependency; not needed to run the MVP.
+pytest==9.2.0

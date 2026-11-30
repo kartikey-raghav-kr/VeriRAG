@@ -166,3 +166,57 @@ def test_encode_query_rejects_empty_query(mock_model):
 
     mock_model.return_value.encode.assert_not_called()
 
+
+
+class LimitTokenizer:
+    """Deterministic tokenizer with special-token-aware counts."""
+
+    model_max_length = 512
+
+    def encode(
+        self,
+        text: str,
+        add_special_tokens: bool = False,
+        truncation=None,
+    ):
+        count = len(text.split())
+        return list(range(count + (2 if add_special_tokens else 0)))
+
+
+def _embedder_with_fake_tokenizer(mock_model):
+    tokenizer = LimitTokenizer()
+    mock_model.return_value.tokenizer = tokenizer
+    mock_model.return_value.model.tokenizer = tokenizer
+    return BGEEmbedder(), tokenizer
+
+
+@patch("verirag.embeddings.bge.SentenceTransformer")
+def test_oversized_chunk_rejected_before_model_inference(mock_model):
+    embedder, _ = _embedder_with_fake_tokenizer(mock_model)
+    chunk = create_chunk("chunk_oversized", "word " * 600)
+
+    with pytest.raises(ValueError, match="Refusing silent truncation"):
+        embedder.encode([chunk])
+
+    mock_model.return_value.encode.assert_not_called()
+
+
+@patch("verirag.embeddings.bge.SentenceTransformer")
+def test_oversized_query_rejected_before_model_inference(mock_model):
+    embedder, _ = _embedder_with_fake_tokenizer(mock_model)
+
+    with pytest.raises(ValueError, match="maximum is 512"):
+        embedder.encode_query("word " * 600)
+
+    mock_model.return_value.encode.assert_not_called()
+
+
+@patch("verirag.embeddings.bge.SentenceTransformer")
+def test_short_chunk_and_query_still_embed(mock_model):
+    mock_model.return_value.encode.return_value = np.ones((1, 384), dtype=np.float32)
+    embedder, _ = _embedder_with_fake_tokenizer(mock_model)
+    chunk = create_chunk("chunk_short", "short text")
+
+    assert embedder.encode([chunk])[0].chunk_id == "chunk_short"
+    assert len(embedder.encode_query("short query")) == 384
+    assert mock_model.return_value.encode.call_count == 2

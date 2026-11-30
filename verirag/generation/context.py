@@ -94,17 +94,15 @@ def _render_passage(
     source_id: str,
     *,
     chunk_id: str,
-    document_id: str,
     filename: str,
     page_number: int,
     text: str,
 ) -> str:
-    """Render one complete, readable, citation-labelled passage."""
+    """Render one complete, readable citation-labelled passage."""
 
     return (
         f"[{source_id}] "
         f"filename: {filename} | "
-        f"document_id: {document_id} | "
         f"page: {page_number} | "
         f"chunk_id: {chunk_id}\n"
         f"{text}"
@@ -170,7 +168,6 @@ def assemble_context(
         block = _render_passage(
             source_id,
             chunk_id=chunk.chunk_id,
-            document_id=chunk.document_id,
             filename=chunk.filename,
             page_number=chunk.page_number,
             text=chunk.text,

@@ -28,3 +28,28 @@ dist/
 .vscode/
 .idea/
 .DS_Store
+
+# Streamlit secrets
+.streamlit/
+secrets.toml
+
+# Local caches and model artifacts
+.cache/
+.huggingface/
+.hf/
+models/
+model_cache/
+*.safetensors
+*.ckpt
+*.onnx
+*.pt
+*.pth
+*.gguf
+*.h5
+*.hdf5
+*.tflite
+*.pkl
+*.joblib
+
+# Log files
+*.log

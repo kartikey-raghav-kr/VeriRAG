@@ -133,7 +133,7 @@ def test_metadata_and_complete_text_preserved():
     assert citation.page_number == 12
 
 
-def test_rendered_context_contains_source_metadata_and_full_text():
+def test_rendered_context_uses_source_id_without_exposing_document_id():
     result = make_result(
         chunk_id="c1",
         text="COMPLETE CHUNK TEXT",
@@ -146,7 +146,8 @@ def test_rendered_context_contains_source_metadata_and_full_text():
 
     assert "[S1]" in rendered
     assert "filename: paper.pdf" in rendered
-    assert "document_id: doc1" in rendered
+    assert "document_id" not in rendered
+    assert "doc1" not in rendered
     assert "page: 7" in rendered
     assert "chunk_id: c1" in rendered
     assert "COMPLETE CHUNK TEXT" in rendered

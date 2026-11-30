@@ -56,9 +56,25 @@ def _validate_candidate(
             "AnswerCandidate.citation_ids must be a tuple of strings."
         )
 
-    if len(candidate.citation_ids) == 0:
+    if candidate.status not in ("answered", "insufficient_evidence"):
+        raise ValueError(
+            "Candidate has an invalid answer status."
+        )
+
+    if (
+        candidate.status == "answered"
+        and len(candidate.citation_ids) == 0
+    ):
         raise ValueError(
             "AnswerCandidate.citation_ids must not be empty when evidence exists."
+        )
+
+    if (
+        candidate.status == "insufficient_evidence"
+        and len(candidate.citation_ids) != 0
+    ):
+        raise ValueError(
+            "Insufficient-evidence candidates cannot include citations."
         )
 
     return candidate
@@ -153,6 +169,13 @@ def generate_answer(
 
     candidate = generator.generate(question, context)
     candidate = _validate_candidate(candidate)
+
+    if candidate.status == "insufficient_evidence":
+        return Answer(
+            answer=candidate.answer.strip(),
+            status="insufficient_evidence",
+            citations=(),
+        )
 
     citations = _resolve_citations(
         candidate.citation_ids,

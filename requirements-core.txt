@@ -1,0 +1,12 @@
+# VeriRAG core runtime dependencies (Python 3.12)
+# CPU-only PyTorch: no CUDA packages. `pip` also consults PyPI for other packages.
+--extra-index-url https://download.pytorch.org/whl/cpu
+
+numpy==2.5.5
+pydantic==2.14.4
+pymupdf==2.1
+pymupdf4llm==2.1
+sentence-transformers==6.3.0
+# CPU wheel. Install with network/cache access; no `nvidia-*` CUDA packages.
+torch==2.15.0+cpu
+transformers==5.24.1

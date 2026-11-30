@@ -5,6 +5,7 @@ from verirag.generation.answering import (
     generate_answer,
 )
 from verirag.generation.context import assemble_context
+from verirag.generation.verification import verify_claims
 from verirag.generation.schemas import (
     Answer,
     AnswerCandidate,
@@ -19,7 +20,6 @@ from verirag.generation.schemas import (
     VerificationStatus,
     VerifiedAnswer,
 )
-from verirag.generation.verification import verify_claims
 
 __all__ = [
     "Answer",

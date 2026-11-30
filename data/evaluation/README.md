@@ -15,15 +15,15 @@ similarity. Every relevance label was assigned by reading the actual chunk text.
 |---|---|
 | `data/evaluation/retrieval_v1.json` | The benchmark: corpus provenance and 20 labelled queries |
 | `data/evaluation/README.md` | This document |
-| `.tmp/evaluation_corpus/chunks.jsonl` | Local corpus snapshot (50 chunks); gitignored |
-| `.tmp/evaluation_corpus/inventory.md` | Human-readable corpus inventory used for labelling |
+| `data/evaluation/corpus/chunks.jsonl` | Canonical committed corpus snapshot (50 chunks) |
 
-The corpus chunk texts currently live under `.tmp/`, which is gitignored. The
-benchmark JSON embeds the provenance needed to identify the corpus (document
-IDs, filenames, page and chunk counts, chunking settings, and source SHA-256
-hashes), but the chunk texts themselves are a local artifact. Promote
-`chunks.jsonl` into `data/evaluation/` before relying on this benchmark on
-another machine.
+The canonical corpus chunk texts are committed at
+`data/evaluation/corpus/chunks.jsonl`. The benchmark JSON embeds the provenance
+needed to identify the corpus (document IDs, filenames, page and chunk counts,
+chunking settings, and source SHA-256 hashes). Older local working snapshots
+under `.tmp/evaluation_corpus/` and generated artifacts under `.tmp/` are
+gitignored and are **not** canonical; no promotion step is required on another
+machine. Historical source provenance above remains unchanged.
 
 ## Corpus provenance
 

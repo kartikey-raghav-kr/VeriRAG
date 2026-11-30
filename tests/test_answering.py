@@ -1,3 +1,4 @@
+
 from dataclasses import FrozenInstanceError
 
 import pytest
@@ -115,6 +116,39 @@ def test_valid_citation_resolution():
     assert answer.citations[0].document_id == "doc1"
     assert answer.citations[0].filename == "paper.pdf"
     assert answer.citations[0].page_number == 2
+
+
+def test_valid_s1_citation_resolves_original_document_metadata():
+    context = make_context()
+    generator = FakeGenerator(
+        AnswerCandidate(answer="x", citation_ids=("S1",)),
+    )
+
+    answer = generate_answer("q", context, generator)
+
+    assert len(answer.citations) == 1
+    citation = answer.citations[0]
+    assert citation.source_id == "S1"
+    assert citation.document_id == "doc1"
+    assert citation.filename == "paper.pdf"
+    assert citation.page_number == 1
+    assert citation.chunk_id == "c1"
+
+
+def test_original_document_id_citation_is_rejected_but_internal_metadata_kept():
+    context = make_context()
+    generator = FakeGenerator(
+        AnswerCandidate(answer="x", citation_ids=("doc1",)),
+    )
+
+    with pytest.raises(ValueError, match="Unknown source ID"):
+        generate_answer("q", context, generator)
+
+    # The rendered model input omits document_id, but canonical metadata does not.
+    assert "document_id" not in context.rendered_text
+    assert "doc1" not in context.rendered_text
+    assert context.passages[0].citation.document_id == "doc1"
+    assert context.passages[0].document_id == "doc1"
 
 
 def test_empty_citation_ids_rejected_when_evidence_exists():
@@ -267,3 +301,56 @@ def test_answer_is_immutable():
 
     with pytest.raises(FrozenInstanceError):
         answer.citations[0].filename = "changed.pdf"
+
+
+def test_generator_can_abstain_when_evidence_exists():
+    context = make_context()
+    generator = FakeGenerator(
+        AnswerCandidate(
+            answer="Insufficient evidence in the retrieved documents.",
+            citation_ids=(),
+            status="insufficient_evidence",
+        ),
+    )
+
+    answer = generate_answer("What is supported?", context, generator)
+
+    assert answer.status == "insufficient_evidence"
+    assert answer.citations == ()
+    assert answer.answer == (
+        "Insufficient evidence in the retrieved documents."
+    )
+
+
+def test_insufficient_evidence_candidate_cannot_include_citations():
+    context = make_context()
+    generator = FakeGenerator(
+        AnswerCandidate(
+            answer="Insufficient evidence.",
+            citation_ids=("S1",),
+            status="insufficient_evidence",
+        ),
+    )
+
+    with pytest.raises(
+        ValueError,
+        match="cannot include citations",
+    ):
+        generate_answer("q", context, generator)
+
+
+def test_invalid_candidate_status_is_rejected():
+    context = make_context()
+    generator = FakeGenerator(
+        AnswerCandidate(
+            answer="Some answer.",
+            citation_ids=("S1",),
+            status="unknown",
+        ),
+    )
+
+    with pytest.raises(
+        ValueError,
+        match="invalid answer status",
+    ):
+        generate_answer("q", context, generator)

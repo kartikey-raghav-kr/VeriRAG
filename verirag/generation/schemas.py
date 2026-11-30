@@ -70,6 +70,7 @@ class AnswerCandidate:
 
     answer: str
     citation_ids: tuple[str, ...]
+    status: AnswerStatus = "answered"
 
 
 @dataclass(frozen=True)

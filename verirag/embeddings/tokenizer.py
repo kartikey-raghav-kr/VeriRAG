@@ -17,6 +17,7 @@ class BGETokenizer:
         return self.tokenizer.encode(
             text,
             add_special_tokens=False,
+            truncation=False,
         )
 
     def decode(self, token_ids: list[int]) -> str:

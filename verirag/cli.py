@@ -11,8 +11,8 @@ from verirag.chunking.fixed_size import chunk_page
 from verirag.embeddings.bge import BGEEmbedder
 from verirag.embeddings.tokenizer import BGETokenizer
 from verirag.generation import assemble_context, generate_answer
-from verirag.generation.schemas import Answer, SourceCitation
 from verirag.generation.providers.groq import GroqAnswerGenerator
+from verirag.generation.schemas import Answer, SourceCitation
 from verirag.pdf_extractor import extract_pdf
 from verirag.retrieval.dense import DenseRetriever
 from verirag.schemas import ChunkRecord, PageRecord
@@ -214,7 +214,6 @@ def main(argv: Sequence[str] | None = None) -> int:
         type=Path,
         help="Path to a PDF or TXT document.",
     )
-
     args = parser.parse_args(argv)
 
     try:
